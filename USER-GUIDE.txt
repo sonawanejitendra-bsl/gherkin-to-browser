@@ -1,0 +1,303 @@
+GHERKIN TO BROWSER
+User guide for a new workstation
+
+Read this file first. START-HERE.txt is the short command card.
+CODE-WALKTHROUGH.txt follows the same example through the code files.
+
+
+1. WHAT THIS UTILITY DOES
+
+One .feature file is one journey. The utility reads that file, runs the
+steps in Microsoft Edge or Google Chrome, and writes a local HTML report.
+It does not start a website, a database, or a second test runner.
+
+The sample files use local HTML pages in the fixtures folder. They are for
+learning the flow. They are not your live application.
+
+
+2. INSTALL THESE BEFORE YOU START
+
+Install and check each item before you clone the project. A missing item
+should be fixed before npm.cmd ci.
+
+2.1 Windows terminal
+    Use Windows PowerShell or the terminal in your editor.
+    Check: the prompt accepts the command    echo hello
+
+2.2 Git
+    Needed to copy this project onto the new computer.
+    Check:    git --version
+    You should see a version number, not "not recognized".
+
+2.3 Node.js 24 or newer
+    Node runs the program. Install the current Node.js 24 LTS or newer from
+    the official Node.js site used by your company.
+    Check:    node -v
+    The first number must be 24 or higher. Example: v24.19.0
+
+2.4 npm, started as npm.cmd
+    npm installs the pinned packages. On some company PCs, npm.ps1 is blocked
+    with "running scripts is disabled". Always type npm.cmd, not npm.
+    Check:    npm.cmd -v
+    You should see a version number.
+
+    If npm.cmd is not found, Node.js is not on PATH. Close the terminal,
+    open a new one, and try again. Do not continue with a failed check.
+
+2.5 Microsoft Edge or Google Chrome
+    The sample settings use the Edge already installed on the PC.
+    The runner does not download its own browser.
+    Check: open Edge or Chrome yourself and confirm it reaches a normal page.
+    If company policy blocks the tool from controlling that browser, stop
+    and report the launch error. Do not switch to another browser in secret.
+
+2.6 Network access to the package registry
+    npm.cmd ci downloads the exact package versions in package-lock.json.
+    If it fails on a company network, open .npmrc in your user folder.
+    It may point at a company registry that this project cannot use.
+    Fix that with your package-registry owner before you continue.
+    Do not delete package-lock.json to force a different install.
+
+You do not need Java, Python, a database, a web server, or Cucumber as a
+test runner. You do not need a model key or a password for the sample run.
+
+
+3. SET UP THE PROJECT
+
+Do these steps in order. Do not skip a failed check.
+
+3.1 Copy the project
+    git clone <the repository address>
+    cd gherkin-to-browser
+    Check:    dir package.json
+    You should see package.json in the list.
+
+3.2 Install the pinned packages
+    npm.cmd ci
+    Check: the command ends without an error, and the node_modules folder
+    now exists. Use npm.cmd ci on a new PC. It follows package-lock.json.
+    Do not use npm.cmd install to refresh an already locked project.
+
+3.3 Check the program text
+    npm.cmd run typecheck
+    Check: the command ends with no error lines. This does not open a browser.
+
+3.4 List the sample files
+    npm.cmd run scenario -- --list
+    Check: you see these four names and no browser window:
+      01-policy.feature
+      02-frames.feature
+      03-windows.feature
+      04-dialogs.feature
+    If the list is empty, you are not in this project folder.
+
+3.5 Watch one sample
+    npm.cmd run scenario -- --headed --workers=1 -g "01-policy"
+    Check: Edge opens, the local pages change, and the last line says Passed
+    for 01-policy.feature. It also prints an index.html path.
+
+3.6 Watch all four samples
+    npm.cmd run scenario -- --headed --workers=1
+    Check: four Passed lines, then All passed, then the index.html path.
+    Open that file. Click View steps on each row. You should see the step
+    text and a screenshot for each executed step.
+
+3.7 Leave the samples as they are
+    Do not edit features, fixtures, or run-settings.json during a run.
+    reports and test-results are created on this PC. They are not part of
+    the source you copy to the next computer.
+
+
+4. HOW ONE RUN FLOWS
+
+Keep 01-policy.feature open while you read this. The question in that file
+is: did we open the same policy, and is its status Issued?
+
+4.1 You start one command
+    npm.cmd run scenario -- --headed --workers=1
+
+    npm.cmd reads the name scenario in package.json.
+    That saved command starts Playwright Test.
+    --headed shows the browser.
+    --workers=1 runs one feature file at a time. It does not mean one file
+    in total. The next file waits until the current file has finished.
+
+4.2 The settings are checked before any browser opens
+    playwright.config.ts loads src\settings.ts.
+    settings.ts reads run-settings.json.
+    The sample file says:
+      BASE_URL is fixtures\
+      BROWSER is edge
+      EXECUTION_MODE is dom
+      RETRY_COUNT is 1
+      one step may use 30 seconds
+      one scenario may use 600 seconds
+    A wrong setting stops the whole batch. It does not guess another browser
+    or silently turn on a model. DOM mode does not call a model.
+    The browser can take a few seconds to appear. The file list is built first.
+
+4.3 The feature files are read
+    tests\batch.spec.ts asks src\inputs.ts for the .feature files.
+    They are read in a stable order. The file identity is its path.
+    src\parseFeature.ts uses the Gherkin reader only to understand the text.
+    Cucumber does not run the steps.
+
+    A file is accepted only when all of these are true:
+      the language is English
+      the syntax is valid
+      there is exactly one Scenario
+      there is at least one Then check
+    Background steps, when present, are placed before the Scenario steps.
+    And and But keep the meaning of the Given, When, or Then before them.
+
+    A file with the wrong format is Skipped. No browser opens for that file.
+    The next file still runs.
+    A file that cannot be read is Unfinished. That is not the same as a
+    format mistake.
+
+4.4 One file gets a clean browser session
+    Playwright opens one private browser session and one tab for that file.
+    tests\batch.spec.ts keeps the memory for this journey only:
+      the current page
+      the current frame path
+      values saved by this scenario
+      which window opened a child window
+    The dialog listener is installed before the first page opens.
+    When the file ends, that memory is cleared and the pages are closed.
+    The next file starts clean.
+
+4.5 Each Gherkin line is handled once
+    The lines run in order. For one line, the call order is:
+
+      tests\batch.spec.ts
+        calls src\runStep.ts
+          calls src\dom.ts to match the sentence
+            src\sentences.ts has the exact words that are allowed
+          calls src\execute.ts
+            execute.ts calls one handler
+              the handler performs the browser action
+
+    Example from the policy file:
+      Given I open "summary.html"
+        goes to src\handlers\open.ts
+      When I save the "Policy number" as "policyNo"
+        goes to src\handlers\save.ts
+      When I click "Open" on the row where "Policy number" equals "{{policyNo}}"
+        goes to src\table.ts
+      Then the "Policy number" equals "{{policyNo}}"
+        goes to src\handlers\assert.ts
+
+    runStep.ts does not click or type. The handler does that.
+    To add a sentence later, change the sentence list, the action name, and
+    the handler. Do not rewrite the batch loop.
+
+4.6 How a control is found
+    The search stays on the current page, frame, or dialog.
+    The order is always:
+      1. role and the exact accessible name
+      2. label
+      3. test ID, only when run-settings.json maps that label
+      4. HTML name, last, and only when the step or the settings give it
+    There is no getByName method.
+    The first method that finds exactly one control wins.
+    Two matches stop the step. The program does not click the first one.
+    A missing control can be looked up once more when RETRY_COUNT is 1.
+    A click, save, or choice is not sent a second time to recover from a timeout.
+
+4.7 The policy journey on the pages
+    summary.html shows policy number PA-100284.
+    save.ts stores that number as policyNo for this file only.
+    The search page has three Open buttons.
+    table.ts finds the Policy number column and clicks Open only in the row
+    whose number equals the saved value.
+    The details page is then checked twice:
+      the policy number must equal the saved number
+      the status must equal Issued
+    Another policy can also say Issued. A different number is Failed even
+    when the status is Issued.
+    If the row is missing, the test looks once more and then stops.
+    If two rows have the same number, it stops without clicking.
+
+4.8 Frames, child windows, and dialogs
+    02-frames.feature enters the frame named customer, then the inner frame
+    named actions, and later returns to the main page.
+    03-windows.feature clicks Open child, continues on the one new window,
+    and returns to the window that opened it.
+    04-dialogs.feature accepts a browser confirm, fills a prompt, and clicks
+    Yes, Cancel, or OK inside the page dialog named Confirm.
+    The feature line must name the frame, window, or dialog. The program does
+    not guess.
+
+4.9 Evidence and the report
+    After each executed line, src\evidence.ts stores a safe result and,
+    when allowed, a screenshot.
+    A password or a field marked private is masked. Its screenshot can be
+    withheld.
+    src\reporter.ts runs after the files finish. It writes:
+      reports\<run id>\index.html
+      reports\<run id>\run.json
+      one feature.html and steps.json for every input file
+    Open index.html from the path printed by the command. Do not start a
+    report server. Keep the whole run folder together so the links work.
+    Delete old run folders after review. The program does not delete them
+    for you.
+
+4.10 What the five results mean
+    Passed      Every required step and check passed.
+    Failed      The page was read and a value was different.
+    Blocked     The action could not be done safely. Nothing was guessed.
+    Skipped     The file format was wrong. The browser did not open.
+    Unfinished  The run stopped before a QA result was produced.
+
+    Exit code 0 means every file passed. A failed, blocked, skipped, or
+    unfinished file makes the command end with a non-zero code. An empty
+    feature folder is not a successful run.
+
+
+5. RUN ONE FILE OR THE WHOLE FOLDER
+
+    List only:
+      npm.cmd run scenario -- --list
+
+    One sample, with the browser visible:
+      npm.cmd run scenario -- --headed --workers=1 -g "01-policy"
+
+    All samples, with the browser visible:
+      npm.cmd run scenario -- --headed --workers=1
+
+    Type check only:
+      npm.cmd run typecheck
+
+    Optional developer check, needs Chrome:
+      npm.cmd run proof
+    This check includes files that are meant to fail, skip, or block.
+    Look for the final Verified line. Needs review in those proof reports
+    is expected.
+
+
+6. BEFORE YOU POINT THIS AT A REAL APPLICATION
+
+Do not put a real password, model key, or personal data in a feature file
+or in run-settings.json. START-HERE.txt explains the separate settings file,
+the feature folder, the HTTPS address, the secret reference, and the evidence
+switches. Use the sample run successfully before you change those.
+
+Keep BROWSER_COUNT at 1 until the tests are known to be independent.
+EXECUTION_MODE should stay dom until a model endpoint is approved.
+mix and ai are present in the code. A live model call is not part of the
+sample proof.
+
+
+7. WHAT THIS BUILD DOES NOT DO
+
+A step that asks for one of these is Blocked. The next file still runs.
+    a custom dropdown that is not a normal HTML select
+    hover, right-click, or a menu that appears only on hover
+    scroll or load more rows
+    file upload or download
+    drag and drop
+    a date picker, rich-text box, or custom calendar
+    choosing one of two controls that have the same name
+    a saved browser profile for login reuse
+
+The full sentence list is src\sentences.ts.

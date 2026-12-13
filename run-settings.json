@@ -1,0 +1,24 @@
+{
+  "BASE_URL": "fixtures/",
+  "BROWSER": "edge",
+  "HEADLESS": false,
+  "BROWSER_COUNT": 1,
+  "EXECUTION_MODE": "dom",
+  "RETRY_COUNT": 1,
+  "STEP_TIMEOUT_SEC": 30,
+  "SCENARIO_TIMEOUT_SEC": 600,
+  "ALLOW_HTTPS_ERRORS": false,
+  "EVIDENCE": {
+    "SCREENSHOTS": true,
+    "SHOW_VALUES": true,
+    "SENSITIVE_FIELDS": ["Password", "Private note"]
+  },
+  "TARGETS": {
+    "Status": { "testId": "status" },
+    "Legacy reference": { "htmlName": "ref\"code" }
+  },
+  "READY": {},
+  "COMPLETE_TABLES": ["Policies"],
+  "AI_TARGETS": {},
+  "MODEL": null
+}

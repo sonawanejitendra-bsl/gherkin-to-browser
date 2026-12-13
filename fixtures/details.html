@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Training · Details</title>
+<link rel="stylesheet" href="style.css">
+<main><header>QA TRAINING &nbsp; / &nbsp; LOCAL EXAMPLE</header>
+  <h1>Policy details</h1>
+  <label>Policy number <input readonly value="PA-100284"></label>
+  <output data-testid="status">Issued</output>
+  <p>Other policy: PA-100284</p>
+</main>
+<script>
+  // Keep the correct number elsewhere to catch false whole-page assertions.
+  if(location.search==='?wrong') document.querySelector('input').value='PA-100283';
+</script></html>

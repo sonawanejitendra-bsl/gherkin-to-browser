@@ -1,0 +1,127 @@
+GHERKIN TO BROWSER | Follow one test, from the first command to its report
+
+Start with features/01-policy.feature. Read it alongside this guide.
+The question is: did we open the SAME policy, and is its status Issued?
+Checking only the word "Issued" anywhere on the screen would be a bad test.
+
+1. Start in the project folder
+   npm.cmd run scenario -- --headed --workers=1
+
+   npm reads the "scenario" command in package.json. It starts Playwright Test
+   using Node.js. Node runs our program. The browser shows the test application.
+   TypeScript is the language we wrote the program in. Playwright loads the .ts
+   files directly. npm.cmd run typecheck separately checks our types against
+   tsconfig.json. package-lock.json records the exact dependency versions.
+
+2. Decide how to run
+   playwright.config.ts imports src/settings.ts. That file checks the selected
+   JSON settings before the batch starts. For the default run, "fixtures/"
+   points to local training pages. No server or model is needed.
+   Playwright picks the installed browser, timeout, workers, run ID and reporter.
+   One worker runs one scenario at a time. No whole test is automatically retried.
+
+3. Turn text into a plan
+   tests/batch.spec.ts asks src/inputs.ts for sorted feature paths.
+   src/parseFeature.ts uses @cucumber/gherkin to READ each file. It does not
+   start Cucumber.js. It puts Background before Scenario and keeps line numbers.
+   "And" after "When" is another action. "And" after "Then" is another check.
+
+   Good file -> register one Playwright test with a FeaturePlan.
+   Bad format -> register a skip with a reason. No browser for that file.
+   Cannot read the file -> report Unfinished. This is not a format mistake.
+   Discovery can happen more than once. The reporter writes the result once.
+
+4. Give the scenario its own memory
+   Playwright gives the test a clean BrowserContext (a private session) and a
+   Page (one tab). tests/batch.spec.ts creates ScenarioState. See src/types.ts:
+     plan.steps   = instructions, in order
+     state.page   = the tab we are working on now
+     state.frames = the named frame path inside that tab
+     state.vars   = values saved only for this feature
+     state.openers = the parent of each new tab
+     job          = one action, its result, its deadline and whether it was sent
+     StepResult   = what QA should see, without a live page or browser object
+   src/scope.ts watches navigation and new windows. The dialog listener in
+   src/handlers/dialog.ts is installed before we open the first page.
+
+5. Follow a Gherkin line
+   The test waits for one test.step at a time. src/runStep.ts starts the timer.
+   src/dom.ts interpret() matches the words against src/sentences.ts and
+   extracts the quoted values. It looks up {{policyNo}} in state.vars when
+   needed. An unknown instruction or missing value stops this scenario.
+
+   src/execute.ts looks up the action in its list of handlers. For example:
+     Given I open "summary.html" -> open -> src/handlers/open.ts
+     When I save the "Policy number" as "policyNo" -> save -> save.ts
+     When I click "Open" on the row ... -> rowClick -> src/table.ts
+     Then the "Policy number" equals "{{policyNo}}" -> assert -> assert.ts
+
+   The first page shows PA-100284. save.ts reads that field into policyNo.
+   table.ts finds the Policy number column, checks that exactly one row matches
+   and clicks Open inside that row. On the details page, assert.ts reads the
+   Policy number field again. Only then does the next line check Status.
+
+6. How a handler finds a control
+   src/scope.ts rebuilds the search area on the active page or frame.
+   src/dom.ts control() tries exact role and accessible name, then label, then
+   a configured test ID, then an explicitly supplied HTML name. A duplicate
+   blocks the action. It does not pick the first one. No getByName() is used.
+   A missing target can get one more lookup. The second search shares the same
+   time limit. Once an action is sent, it is not sent again to fix a timeout.
+   Only eligible actions use src/ai.ts in mix or ai mode. A model may propose
+   one approved control name. Local code still checks it and performs the action.
+
+7. Which code actually controls the browser?
+   All the following files are in src/handlers/ except src/table.ts.
+     open.ts    - page.goto, then wait for the expected document and marker.
+     click.ts   - clickOnce calls locator.click. Other handlers reuse it.
+     type.ts    - fill an input. Resolve {{PASSWORD}} only for password entry.
+     choose.ts  - selectOption for a normal HTML select, by option label.
+     check.ts   - set the checked state, for check and uncheck.
+     save.ts    - inputValue for an input, innerText for displayed text.
+     assert.ts  - compare the named field. Only the read may repeat.
+     src/table.ts - check equals/contains, open one row, or click within it.
+     frame.ts   - set state.frames using named frameLocator levels. Returning
+                  to the main page clears the path. See 02-frames.feature.
+     window.ts  - listen before clicking, wait for a single approved popup,
+                  change state.page. Returning selects its parent at the top.
+                  See 03-windows.feature.
+     dialog.ts  - answer a native alert, confirm or prompt as the click happens.
+                  Only the next step can check that message. A named in-page
+                  dialog is different: find the box, then its Yes/Cancel/OK
+                  button. It is not another tab. See 04-dialogs.feature.
+
+8. Save evidence and finish
+   src/evidence.ts removes private values and attaches the safe result and,
+   where permitted, a picture. A mismatch means Failed. If the action or check
+   could not be carried out safely, it is Blocked. Later steps are Not run.
+   The test clears its variables and closes the pages. Playwright disposes of
+   that session. The next file starts with a clean session.
+
+   src/reporter.ts runs separately. onBegin records the plan. onTestEnd stores
+   the test result. onEnd checks for missing results and writes run.json,
+   index.html and each file's steps.json, feature.html and allowed PNGs under
+   reports/<run ID>/. src/views.ts turns the same data into offline HTML.
+   Open index.html, then View steps. A file's folder is a hash of its relative
+   path, so two input folders may both contain a file named search.feature.
+
+9. Try debugging the first example
+   Open this project folder in your code editor and start its debugger from
+   a terminal in this folder. Put breakpoints in runStep.ts at interpret(),
+   save.ts at vars.set(), table.ts at clickOnce(), and assert.ts where it
+   compares value with expected. Use only demo data.
+   npm.cmd run scenario -- --headed --workers=1 -g "01-policy"
+   Press F10 for the next line, F11 to enter a function, F5 to continue.
+   Inspect step.text, job.action.op and state.vars. Pausing counts against
+   timeouts. If a pause was long, run the case normally before judging it.
+
+10. Add or remove an action later
+   Add: agree the wording and a local example. Add the ActionName in types.ts,
+   its template in sentences.ts and a handler in src/handlers/. Register the
+   handler in execute.ts. In dom.ts, explicitly allow any business value slots
+   or suffixes it needs. Keep new actions local unless separately reviewed.
+   Test success, missing target, duplicate target and no accidental replay in
+   proof/verify.mjs. Run typecheck, proof and the regular sample batch.
+   Remove: find the affected features first. Remove that sentence, registry
+   entry, type, argument permissions and unused handler. Keep a proof that the
+   old wording now blocks. Neither change requires rewriting the batch loop.

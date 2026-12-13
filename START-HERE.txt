@@ -1,0 +1,92 @@
+GHERKIN TO BROWSER | Windows quick start
+
+1. On a new computer, read USER-GUIDE.txt first. It lists what to install
+   and how to check each step. Then open a terminal in this folder.
+   Node.js 24+, npm.cmd and an approved installed Edge or Chrome are required.
+   Dependencies are installed on this PC. On a new PC run npm.cmd ci first.
+
+2. Run these commands, one at a time:
+   npm.cmd run typecheck
+   npm.cmd run scenario -- --list
+   npm.cmd run scenario -- --headed --workers=1
+
+   Expect four examples in Edge. They use local HTML, no server and no model.
+   For one example only, add -g "01-policy" to the last command.
+   Open CODE-WALKTHROUGH.txt to follow the same example through the code.
+
+3. Open the index.html path printed at the end. Click View steps in each row.
+   Passed = all checks passed. Failed = a live value was different.
+   Blocked = the action or check could not be carried out safely.
+   Skipped = invalid feature format. Unfinished = no complete technical result.
+   Exit code 0 means every file passed. An empty batch is not a pass.
+   Keep reports/<run ID>/ together so the links keep working. Use a private
+   Windows folder with access restricted to the run account. Check permissions
+   with IT before UAT. Delete old run folders after QA review per retention rules.
+
+Optional developer check: npm.cmd run proof
+   Requires installed Chrome. It runs local examples with intentional problems,
+   including unreadable input. "Needs review" and "Incomplete" in those example
+   reports are expected. Look for the final "Verified" line and exit code 0.
+   No live model is called. Temporary inputs are separate from features/.
+
+BEFORE TESTING A REAL APPLICATION
+
+Create a copy of run-settings.json called uat.local.json and a new folder
+called uat-features under this project. Put only approved test inputs there.
+In a fresh PowerShell terminal, set these for this terminal only:
+   $env:QA_SETTINGS = 'uat.local.json'
+   $env:QA_FEATURES = 'uat-features'
+Run --list first, then one test with --headed --workers=1. Close this terminal
+to return to the demos. Never change inputs or settings during a batch.
+
+Change these in the settings copy:
+ * BASE_URL: replace "fixtures/" with the approved HTTPS application base.
+   End a directory base with /. Given I open uses a relative path or approved
+   URL. The expected URL must match the final landing page. Frames, popups
+   and navigations must stay on the same origin. Cross-site SSO is not part
+   of this version. Use only trusted, approved sites and test data.
+ * BROWSER: "edge" or "chrome". HEADLESS: false to see it, true for overnight.
+   Keep BROWSER_COUNT at 1. Only increase for independent test records.
+   Keep ALLOW_HTTPS_ERRORS false. Follow IT policy if browser launch is denied.
+ * STEP_TIMEOUT_SEC: 30. SCENARIO_TIMEOUT_SEC: 600, including pictures.
+   RETRY_COUNT: 1 allows one extra search for a missing target. 0 disables it.
+   This does not repeat a click or rerun a test.
+ * Replace demo TARGETS with reviewed entries: control label -> object with
+   "testId" or "htmlName". READY maps URL path -> visible ready test ID.
+   Use {} if unnecessary. COMPLETE_TABLES: start with []. Add a table name
+   only when the application owner guarantees all its rows are already loaded.
+   A partial table cannot prove that a key is unique or a value is absent.
+ * EVIDENCE: start with SCREENSHOTS and SHOW_VALUES both false. Replace
+   SENSITIVE_FIELDS with protected labels, test IDs and HTML names. Only after
+   QA privacy approval, add exact URL paths to APPROVED_PATHS, including frame
+   paths, and enable the relevant flags. No wildcards. Stay with synthetic
+   data: the tool cannot detect arbitrary personal data drawn on screen.
+   Unapproved screens and protected entry can suppress the entire picture.
+   After password entry the remaining scenario evidence stays private.
+ * If sign-in is needed, use the standard feature steps and {{PASSWORD}} in a
+   password field. Set PASSWORD_REF to an approved user-bound Windows DPAPI
+   reference such as "dpapi:C:\\approved-private-folder\\qa.dpapi". Have IT
+   provision the encrypted file outside the project for the same Windows user
+   that runs the batch. No real password, model key or personal data belongs
+   in a feature, title, filename, URL or settings file. No profile is reused.
+ * EXECUTION_MODE: use "dom" first. Missing mode means dom. "mix" uses an
+   available second lookup for a reviewed alternative. "ai" uses model
+   selection for eligible controls first. Neither understands arbitrary prose.
+   For either model mode set MODEL with ENDPOINT (approved HTTPS chat
+   completions URL), NAME, SECRET_REF (DPAPI), TIMEOUT_SEC and CALL_LIMIT
+   per scenario. AI_TARGETS maps a reviewed step label to a list of approved
+   alternative control names. Approve only non-sensitive names. No model is
+   bundled. The adapter expects a JSON-capable OpenAI-compatible endpoint.
+
+Feature rules: UTF-8, English, one Scenario per .feature, at least one Then.
+Use the exact phrases in src/sentences.ts and the four examples in features/.
+The optional suffix using HTML name "userName" supplies a last choice only.
+Use in table "Policies" to distinguish tables. Use {{policyNo}} only after
+saving it in this scenario. Use normal select boxes and simple HTML tables.
+No custom dropdown, calendar, rich text, file transfer, hover, drag, scroll,
+captcha, saved login or automated human approval in this build.
+
+Overnight: after an attended trial, set HEADLESS true. Use the same Windows
+account and this folder as the working directory. Have the approved scheduler
+set both QA_ variables above and run npm.cmd run scenario -- --workers=1
+without --headed. Prevent overlapping runs. Review the exit code AND report.

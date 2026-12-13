@@ -1,0 +1,11 @@
+node_modules/
+reports/
+test-results/
+.cursor/
+.vscode/
+*.code-workspace
+.env*
+*.dpapi
+*.local.json
+uat-features/
+proof/.temp-*/

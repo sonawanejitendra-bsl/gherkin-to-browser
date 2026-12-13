@@ -1,0 +1,20 @@
+{
+  "name": "gherkin-to-browser",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "scenario": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "proof": "node proof/verify.mjs"
+  },
+  "devDependencies": {
+    "@cucumber/gherkin": "43.1.0",
+    "@cucumber/messages": "35.0.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3",
+    "zod": "4.1.12"
+  }
+}

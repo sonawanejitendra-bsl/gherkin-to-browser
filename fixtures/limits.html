@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Boundary fixtures</title>
+<button onclick="window.open('../package.json')">Outside</button>
+<output data-testid="status">Waiting</output>
+<script>
+  // All negative examples stay local. The destination is the project's own package metadata.
+  if(location.search==='?redirect') location.replace('../package.json');
+  if(location.search==='?outside') {
+    const frame=document.createElement('iframe');
+    frame.src='../package.json';
+    document.body.append(frame);
+  }
+  if(!location.search){
+    for(let i=0;i<2;i++){
+      const frame=document.createElement('iframe');
+      frame.name='same';
+      frame.src='details.html';
+      document.body.append(frame);
+    }
+  }
+</script></html>

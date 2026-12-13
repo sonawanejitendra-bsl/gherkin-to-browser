@@ -1,0 +1,10 @@
+/* Shared only by the offline training screens. */
+body{margin:3% auto;max-width:920px;padding:16px;background:#edf3f6;color:#162f46;font:17px/1.45 "Segoe UI",sans-serif}
+main{background:white;border:1px solid #cad8df;border-radius:14px;padding:26px}
+header{font-weight:650;color:#00736d;letter-spacing:2px}
+h1{font-size:28px}label{display:block;margin:14px 0}
+input,select,button,a{font:inherit;padding:7px 12px;border:1px solid #a9bac5;border-radius:6px}
+button,a{display:inline-block;background:#006b66;color:white;cursor:pointer;text-decoration:none;margin:5px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px;border-bottom:1px solid #d0dce2}
+th{background:#e5f4f1}iframe{background:white;width:94%;height:420px;border:1px solid #ccc}
+dialog{border:1px solid #899bab;border-radius:8px}output{display:block;padding:12px;color:#136362;font-weight:bold}

@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Training · Search</title>
+<link rel="stylesheet" href="style.css">
+<main><header>QA TRAINING &nbsp; / &nbsp; LOCAL EXAMPLE</header>
+<h1>Policy search</h1>
+<table aria-label="Policies">
+  <thead><tr><th>Policy number</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr onclick="location.href='details.html?wrong'"><td>PA-100283</td><td>Issued</td><td><button>Open</button></td></tr>
+    <tr onclick="location.href='details.html'"><td>PA-100284</td><td>Issued</td><td><button>Open</button></td></tr>
+    <tr onclick="location.href='details.html?wrong'"><td>PA-100285</td><td>Not Issued</td><td><button>Open</button></td></tr>
+  </tbody>
+</table></main>
+<script>
+  // Negative cases vary only the grid; the test code cannot see the intended result.
+  const grid=document.querySelector('table');
+  if(location.search==='?duplicate') grid.rows[1].cells[0].textContent='PA-100284';
+  if(location.search==='?partial') grid.setAttribute('aria-rowcount','500');
+</script></html>

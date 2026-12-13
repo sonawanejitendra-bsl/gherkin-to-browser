@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Training · Controls</title>
+<link rel="stylesheet" href="style.css">
+<main><header>QA TRAINING &nbsp; / &nbsp; LOCAL EXAMPLE</header>
+<h1>Browser controls</h1>
+<output data-testid="status">Waiting</output>
+<button onclick="window.open('details.html')">Open child</button>
+<button onclick="show('Nothing')">No popup</button>
+<button onclick="window.open('details.html');window.open('summary.html')">Two children</button>
+<button onclick="show(confirm('Continue?')?'Accepted':'Cancelled')">Confirm</button>
+<button onclick="show(prompt('Reference?')||'Cancelled')">Ask</button>
+<button onclick="alert('Information');show('Closed')">Message</button>
+<button onclick="alert('First');confirm('Second?')">Two dialogs</button>
+<button onclick="document.querySelector('dialog').showModal()">Show question</button>
+<dialog aria-label="Confirm"><button onclick="answer('Yes')">Yes</button>
+<button onclick="answer('Cancel')">Cancel</button> <button onclick="answer('OK')">OK</button></dialog>
+<button onclick="show('Wrong')">Yes</button>
+<button name="onlyOne">Same</button><button>Same</button>
+<input name="userName"><input name="repeated"><input name="repeated">
+<input name="ref&quot;code">
+<label>Notes <textarea></textarea></label>
+<div role="group" aria-label="Review summary">Approved</div>
+<label>Private note <input data-private></label>
+<label>Password <input type="password"></label>
+<button onclick="delay()">Start timer</button>
+<div id="late"></div>
+</main>
+<script>
+  // These counters make an accidental second click visible to the assertion.
+  let clicks=0;
+  function show(value){document.querySelector('output').textContent=value}
+  function answer(label){document.querySelector('dialog').close();show(label)}
+  function delay(){
+    setTimeout(()=>{
+      const button=document.createElement('button');
+      button.textContent='Delayed';
+      button.onclick=()=>show('Clicks: '+(++clicks));
+      document.querySelector('#late').append(button);
+    },1350);
+  }
+</script></html>
